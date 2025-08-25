@@ -1,0 +1,209 @@
+<?php
+// Database connection details
+$servername = "localhost";
+$username = "root";
+$password = "";
+$database = "student_registration";
+
+// Connect to the database
+$conn = new mysqli($servername, $username, $password, $database);
+
+// Check connection
+if ($conn->connect_error) {
+    die("Connection failed: " . $conn->connect_error);
+}
+
+// Initialize an empty message variable
+$message = "";
+
+// Handle form submission
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    // Get form data
+    $name = $_POST['studentName'];
+    $email = $_POST['studentEmail'];
+    $password = password_hash($_POST['studentPassword'], PASSWORD_BCRYPT); // Encrypt password
+    $studentID = $_POST['studentID'];
+    $department = $_POST['department'];
+
+    // Insert data into database
+    $sql = "INSERT INTO students (name, email, password, student_id, department)
+            VALUES (?, ?, ?, ?, ?)";
+
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param("sssss", $name, $email, $password, $studentID, $department);
+
+    if ($stmt->execute()) {
+        $message = "Registration successful!";
+    } else {
+        $message = "Error: " . $conn->error;
+    }
+
+    $stmt->close();
+}
+
+$conn->close();
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700&display=swap');
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #d4fcff, #a9dff7, #b8e8ff);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+        .container {
+            position: relative;
+            max-width: 400px;
+            padding: 30px;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            z-index: 2;
+        }
+        .container:before, .container:after {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: rgba(0, 176, 255, 0.2);
+            border-radius: 50%;
+            z-index: -1;
+            animation: pulse 6s infinite ease-in-out;
+        }
+        .container:before {
+            top: -60px;
+            left: -60px;
+        }
+        .container:after {
+            bottom: -60px;
+            right: -60px;
+            background: rgba(0, 123, 255, 0.2);
+        }
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+        h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+        input {
+            margin-bottom: 15px;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+        input:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+        }
+        input[type="submit"] {
+            background: #007bff;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.3s ease;
+        }
+        input[type="submit"]:hover {
+            background: #0056b3;
+            transform: scale(1.05);
+        }
+        p {
+            color: #333;
+        }
+        p a {
+            color: #007bff;
+            text-decoration: none;
+            font-weight: bold;
+            transition: color 0.3s ease;
+        }
+        p a:hover {
+            color: #0056b3;
+        }
+        .message {
+            color: green;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        .floating-elements {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+            z-index: -1;
+        }
+        .floating-elements:nth-child(1) {
+            top: -50px;
+            left: -50px;
+        }
+        .floating-elements:nth-child(2) {
+            top: -50px;
+            right: -50px;
+            animation-delay: 2s;
+        }
+        .floating-elements:nth-child(3) {
+            bottom: -50px;
+            left: -50px;
+            animation-delay: 4s;
+        }
+        .floating-elements:nth-child(4) {
+            bottom: -50px;
+            right: -50px;
+            animation-delay: 6s;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(20px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-elements"></div>
+    <div class="floating-elements"></div>
+    <div class="floating-elements"></div>
+    <div class="floating-elements"></div>
+    <div class="container">
+        <h1>Student Registration</h1>
+        <?php if (!empty($message)): ?>
+            <p class="message"><?= htmlspecialchars($message) ?></p>
+        <?php endif; ?>
+        <form action="" method="POST">
+            <input type="text" name="studentName" placeholder="Full Name" required>
+            <input type="email" name="studentEmail" placeholder="Email" required>
+            <input type="password" name="studentPassword" placeholder="Password" required>
+            <input type="text" name="studentID" placeholder="Student ID" required>
+            <input type="text" name="department" placeholder="Department" required>
+            <input type="submit" value="Register">
+        </form>
+        <p>Already have an account? <a href="student_login.php">Login here</a></p>
+    </div>
+</body>
+</html>
